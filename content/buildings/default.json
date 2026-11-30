@@ -1,0 +1,62 @@
+[
+  {
+    "id": "house_small",
+    "name": "Residential House",
+    "type": "RESIDENTIAL",
+    "width": 12,
+    "height": 10,
+    "residentialCapacity": 4,
+    "workplaceCapacity": 0,
+    "lootTableId": "household"
+  },
+  {
+    "id": "hospital_medium",
+    "name": "Hospital",
+    "type": "HOSPITAL",
+    "width": 80,
+    "height": 60,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 120,
+    "lootTableId": "hospital"
+  },
+  {
+    "id": "pharmacy_small",
+    "name": "Pharmacy",
+    "type": "PHARMACY",
+    "width": 20,
+    "height": 15,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 6,
+    "lootTableId": "pharmacy"
+  },
+  {
+    "id": "police_station",
+    "name": "Police Station",
+    "type": "POLICE_STATION",
+    "width": 40,
+    "height": 30,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 30,
+    "lootTableId": "police"
+  },
+  {
+    "id": "warehouse_large",
+    "name": "Food Warehouse",
+    "type": "WAREHOUSE",
+    "width": 100,
+    "height": 70,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 50,
+    "lootTableId": "warehouse"
+  },
+  {
+    "id": "farm_small",
+    "name": "Farmhouse",
+    "type": "FARM",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 6,
+    "workplaceCapacity": 4,
+    "lootTableId": "farm"
+  }
+]

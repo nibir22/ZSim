@@ -1,0 +1,221 @@
+[
+  {
+    "id": "brave",
+    "name": "Brave",
+    "description": "Less affected by frightening situations.",
+    "probability": 0.12,
+    "minimumAge": 12,
+    "incompatibleTraits": ["cowardly"],
+    "modifiers": {"FEAR_RESPONSE": 0.75}
+  },
+  {
+    "id": "cowardly",
+    "name": "Cowardly",
+    "description": "Experiences stronger fear responses.",
+    "probability": 0.10,
+    "minimumAge": 12,
+    "incompatibleTraits": ["brave"],
+    "modifiers": {"FEAR_RESPONSE": 1.35}
+  },
+  {
+    "id": "observant",
+    "name": "Observant",
+    "description": "Notices details and environmental changes.",
+    "probability": 0.15,
+    "minimumAge": 8,
+    "incompatibleTraits": ["inattentive"],
+    "modifiers": {"PERCEPTION": 1.25}
+  },
+  {
+    "id": "inattentive",
+    "name": "Inattentive",
+    "description": "Frequently overlooks environmental details.",
+    "probability": 0.10,
+    "minimumAge": 8,
+    "incompatibleTraits": ["observant"],
+    "modifiers": {"PERCEPTION": 0.75}
+  },
+  {
+    "id": "athletic",
+    "name": "Athletic",
+    "description": "Possesses above-average physical endurance.",
+    "probability": 0.12,
+    "minimumAge": 10,
+    "incompatibleTraits": ["low_endurance"],
+    "modifiers": {"STAMINA": 1.30}
+  },
+  {
+    "id": "low_endurance",
+    "name": "Low Endurance",
+    "description": "Becomes physically exhausted more easily.",
+    "probability": 0.12,
+    "minimumAge": 10,
+    "incompatibleTraits": ["athletic"],
+    "modifiers": {"STAMINA": 0.70}
+  },
+  {
+    "id": "strong",
+    "name": "Strong",
+    "description": "Can carry more than the average person.",
+    "probability": 0.12,
+    "minimumAge": 16,
+    "incompatibleTraits": ["weak"],
+    "modifiers": {"CARRY_CAPACITY": 1.30}
+  },
+  {
+    "id": "weak",
+    "name": "Weak",
+    "description": "Has reduced physical carrying capacity.",
+    "probability": 0.10,
+    "minimumAge": 16,
+    "incompatibleTraits": ["strong"],
+    "modifiers": {"CARRY_CAPACITY": 0.70}
+  },
+  {
+    "id": "fast_learner",
+    "name": "Fast Learner",
+    "description": "Develops skills relatively quickly.",
+    "probability": 0.12,
+    "minimumAge": 5,
+    "incompatibleTraits": ["slow_learner"],
+    "modifiers": {"LEARNING_RATE": 1.30}
+  },
+  {
+    "id": "slow_learner",
+    "name": "Slow Learner",
+    "description": "Requires more practice to improve skills.",
+    "probability": 0.08,
+    "minimumAge": 5,
+    "incompatibleTraits": ["fast_learner"],
+    "modifiers": {"LEARNING_RATE": 0.75}
+  },
+  {
+    "id": "forgetful",
+    "name": "Forgetful",
+    "description": "Remembered information becomes unreliable faster.",
+    "probability": 0.10,
+    "minimumAge": 8,
+    "incompatibleTraits": [],
+    "modifiers": {"MEMORY_DECAY": 1.40}
+  },
+  {
+    "id": "night_owl",
+    "name": "Night Owl",
+    "description": "Prefers staying awake during nighttime.",
+    "probability": 0.15,
+    "minimumAge": 12,
+    "incompatibleTraits": [],
+    "modifiers": {"NIGHT_PREFERENCE": 1.40}
+  },
+  {
+    "id": "heavy_sleeper",
+    "name": "Heavy Sleeper",
+    "description": "Less likely to wake from environmental noise.",
+    "probability": 0.15,
+    "minimumAge": 5,
+    "incompatibleTraits": ["light_sleeper"],
+    "modifiers": {"NOISE_SENSITIVITY": 0.65}
+  },
+  {
+    "id": "light_sleeper",
+    "name": "Light Sleeper",
+    "description": "Easily disturbed by noise while sleeping.",
+    "probability": 0.15,
+    "minimumAge": 5,
+    "incompatibleTraits": ["heavy_sleeper"],
+    "modifiers": {"NOISE_SENSITIVITY": 1.40}
+  },
+  {
+    "id": "insomniac",
+    "name": "Insomniac",
+    "description": "Has difficulty recovering through sleep.",
+    "probability": 0.08,
+    "minimumAge": 12,
+    "incompatibleTraits": [],
+    "modifiers": {"SLEEP_QUALITY": 0.70}
+  },
+  {
+    "id": "charismatic",
+    "name": "Charismatic",
+    "description": "Finds it easier to establish social relationships.",
+    "probability": 0.12,
+    "minimumAge": 12,
+    "incompatibleTraits": [],
+    "modifiers": {"RELATIONSHIP_GAIN": 1.30}
+  },
+  {
+    "id": "loner",
+    "name": "Loner",
+    "description": "Prefers spending time alone.",
+    "probability": 0.12,
+    "minimumAge": 12,
+    "incompatibleTraits": [],
+    "modifiers": {"SOCIAL_INTEREST": 0.55}
+  },
+  {
+    "id": "family_oriented",
+    "name": "Family Oriented",
+    "description": "Places a high priority on family relationships.",
+    "probability": 0.20,
+    "minimumAge": 8,
+    "incompatibleTraits": [],
+    "modifiers": {"FAMILY_PRIORITY": 1.50}
+  },
+  {
+    "id": "prepared",
+    "name": "Prepared",
+    "description": "Tends to plan ahead and maintain emergency supplies.",
+    "probability": 0.08,
+    "minimumAge": 18,
+    "incompatibleTraits": [],
+    "modifiers": {"PREPAREDNESS": 1.50}
+  },
+  {
+    "id": "hoarder",
+    "name": "Hoarder",
+    "description": "Tends to accumulate and retain resources.",
+    "probability": 0.07,
+    "minimumAge": 16,
+    "incompatibleTraits": [],
+    "modifiers": {"RESOURCE_HOARDING": 1.60}
+  },
+  {
+    "id": "optimistic",
+    "name": "Optimistic",
+    "description": "Maintains morale more easily during hardship.",
+    "probability": 0.18,
+    "minimumAge": 8,
+    "incompatibleTraits": ["pessimistic"],
+    "modifiers": {"MORALE_LOSS": 0.75}
+  },
+  {
+    "id": "pessimistic",
+    "name": "Pessimistic",
+    "description": "More strongly affected by negative events.",
+    "probability": 0.12,
+    "minimumAge": 8,
+    "incompatibleTraits": ["optimistic"],
+    "modifiers": {"MORALE_LOSS": 1.25}
+  },
+  {
+    "id": "short_tempered",
+    "name": "Short Tempered",
+    "description": "More susceptible to interpersonal conflict.",
+    "probability": 0.10,
+    "minimumAge": 10,
+    "incompatibleTraits": [],
+    "modifiers": {
+      "CONFLICT_TENDENCY": 1.40,
+      "STRESS_GAIN": 1.15
+    }
+  },
+  {
+    "id": "natural_leader",
+    "name": "Natural Leader",
+    "description": "Inclined to take organizational responsibility.",
+    "probability": 0.06,
+    "minimumAge": 18,
+    "incompatibleTraits": [],
+    "modifiers": {"LEADERSHIP_INTEREST": 1.50}
+  }
+]

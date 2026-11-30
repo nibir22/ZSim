@@ -1,0 +1,4 @@
+rootProject.name = 'ZSim'
+
+include 'simulation-core'
+include 'simulation-desktop'

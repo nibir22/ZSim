@@ -1,0 +1,8 @@
+{
+  "name": "Harlow County - Day 14",
+  "mapFile": "maps/harlow_test_v1.json",
+  "buildingTemplatesFile": "buildings/default.json",
+  "lootTablesFile": "loot-tables/default.json",
+  "seed": 482910,
+  "outbreakAge": 100
+}
