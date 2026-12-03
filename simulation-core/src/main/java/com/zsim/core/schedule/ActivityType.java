@@ -1,0 +1,24 @@
+package com.zsim.core.schedule;
+
+public enum ActivityType {
+
+    IDLE,
+    SLEEPING,
+    PREPARING,
+    WORKING,
+    RECREATION,
+    TRAVELLING,
+    SEEKING_SHELTER,
+    FLEEING,
+    FIGHTING,
+    SEEKING_SUPPLIES,
+    SEARCHING_FOR_FAMILY,
+    FOLLOWING_FAMILY,
+    EVACUATING,
+    TREATING_INJURY,
+    ISOLATING,
+    FARMING,
+    SCAVENGING,
+    BARRICADING,
+    RESTING
+}

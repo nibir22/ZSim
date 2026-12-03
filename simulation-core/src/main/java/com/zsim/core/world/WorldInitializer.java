@@ -1,9 +1,16 @@
 package com.zsim.core.world;
 
+import com.zsim.core.components.FortificationComponent;
+import com.zsim.core.components.LakeFerry;
+import com.zsim.core.components.PositionComponent;
+import com.zsim.core.navigation.GridPoint;
+import com.zsim.core.components.RoadVehicle;
+import com.zsim.core.components.StructuralIntegrityComponent;
 import com.zsim.core.entities.Entity;
 import com.zsim.core.generation.SeedManager;
 import com.zsim.core.world.buildings.*;
 import com.zsim.core.world.definitions.*;
+import com.zsim.core.world.terrain.TerrainType;
 import com.zsim.core.world.terrain.TileMap;
 
 import java.util.Objects;
@@ -67,7 +74,8 @@ public final class WorldInitializer {
         WorldState world = new WorldState(
                 definition.name(),
                 seed,
-                tileMap
+                tileMap,
+                definition.evacuationExits()
         );
 
         SeedManager seedManager =
@@ -107,7 +115,37 @@ public final class WorldInitializer {
                     outbreakAge
             );
 
+            if (placement.staffedPerimeter() != null
+                    && !building.getComponent(StructuralIntegrityComponent.class).orElseThrow().isDestroyed()) {
+                building.getComponent(FortificationComponent.class).orElseThrow()
+                        .establishStaffedPerimeter(placement.staffedPerimeter());
+            }
             world.addEntity(building);
+        }
+
+        for (RoadVehiclePlacement placement : definition.vehicles()) {
+            int x = placement.tileX();
+            int y = placement.tileY();
+            if (!tileMap.isInside(x, y) || tileMap.getTerrain(x, y) != TerrainType.ROAD) {
+                throw new IllegalArgumentException("Road vehicle must start on a road: " + placement.id());
+            }
+
+            var vehicle = new Entity(placement.id());
+            vehicle.addComponent(new PositionComponent(
+                    (x + 0.5) * tileMap.getTileSize(), (y + 0.5) * tileMap.getTileSize()));
+            vehicle.addComponent(placement.condition() == null ? new RoadVehicle(placement.range())
+                    : new RoadVehicle(placement.range(), placement.condition()));
+            world.addEntity(vehicle);
+        }
+
+        for (FerryPlacement placement : definition.ferries()) {
+            var route = new LakeFerry(new GridPoint(placement.mainlandX(), placement.mainlandY()),
+                    new GridPoint(placement.islandX(), placement.islandY()));
+            route.validate(tileMap);
+            var ferry = new Entity(placement.id());
+            ferry.addComponent(route);
+            ferry.addComponent(LakeFerry.center(tileMap, route.mainland()));
+            world.addEntity(ferry);
         }
 
         return world;

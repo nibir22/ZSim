@@ -1,5 +1,9 @@
 package com.zsim.desktop.screens;
 
+import com.zsim.core.population.ScheduleGenerator;
+
+import com.zsim.core.population.OccupationGenerator;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -20,6 +24,9 @@ import com.zsim.desktop.ZSimApplication;
 import com.zsim.desktop.camera.CameraController;
 import com.zsim.desktop.input.BuildingSelector;
 import com.zsim.desktop.rendering.WorldRenderer;
+import com.zsim.desktop.ui.ChroniclePanel;
+import com.zsim.desktop.ui.CountyOverview;
+import com.zsim.desktop.ui.FeaturedRoster;
 import com.zsim.desktop.ui.HudRenderer;
 
 import com.zsim.core.components.PositionComponent;
@@ -30,6 +37,9 @@ import com.zsim.desktop.input.AgentSelector;
 import com.zsim.desktop.ui.AgentInspectorRenderer;
 
 import com.zsim.core.population.CharacterGenerator;
+
+import com.zsim.core.residence.BuildingOccupancyInitializer;
+import com.zsim.core.residence.ResidenceSystem;
 
 import java.nio.file.Path;
 import java.util.Random;
@@ -52,6 +62,10 @@ public final class SimulationScreen extends ScreenAdapter {
     private final Random seedRandom = new Random();
 
     private WorldState world;
+
+    private ResidenceSystem residenceSystem;
+
+    private final BuildingOccupancyInitializer occupancyInitializer;
     private SimulationEngine engine;
 
     private Entity selectedBuilding;
@@ -62,11 +76,13 @@ public final class SimulationScreen extends ScreenAdapter {
     private final AgentRenderer agentRenderer;
     private final AgentSelector agentSelector;
     private final AgentInspectorRenderer agentInspector;
+    private final FeaturedRoster featured = new FeaturedRoster();
+    private final CountyOverview overview = new CountyOverview();
+    private final ChroniclePanel chronicle = new ChroniclePanel();
 
     private final PopulationGenerator populationGenerator;
     private final CharacterGenerator characterGenerator;
-
-    private static final int TARGET_POPULATION = 250;
+    private final OccupationGenerator occupationGenerator;
 
     public SimulationScreen(
             ZSimApplication game,
@@ -93,6 +109,10 @@ public final class SimulationScreen extends ScreenAdapter {
         worldInitializer = new WorldInitializer(registry);
 
         populationGenerator = new PopulationGenerator(registry);
+        occupationGenerator = new OccupationGenerator(registry);
+
+        occupancyInitializer =
+                new BuildingOccupancyInitializer(registry);
 
         characterGenerator = new CharacterGenerator(
                 loader.loadTraits("traits/default.json")
@@ -126,10 +146,17 @@ public final class SimulationScreen extends ScreenAdapter {
         );
 
         int population = populationGenerator.generate(
-                world, TARGET_POPULATION
+                world, scenario.targetPopulation()
         );
 
         characterGenerator.generate(world);
+        occupationGenerator.generate(world);
+        new ScheduleGenerator().generate(world);
+
+        occupancyInitializer.initialize(world);
+
+        residenceSystem = new ResidenceSystem(world);
+        residenceSystem.initializeResidents();
 
         System.out.println("Generated humans: " + population);
 
@@ -138,6 +165,9 @@ public final class SimulationScreen extends ScreenAdapter {
                 scenario.outbreakAge()
         );
 
+        featured.reset();
+        overview.reset();
+        chronicle.reset();
         selectedBuilding = null;
         selectedHuman = null;
         followingHuman = false;
@@ -148,6 +178,14 @@ public final class SimulationScreen extends ScreenAdapter {
     }
 
     private void centerCamera() {
+
+        if (world.getTileMap().getWorldWidth() > 5_000 && !worldDefinition.buildings().isEmpty()) {
+            var landmark = worldDefinition.buildings().getFirst();
+            camera.position.set((float) landmark.x(), (float) landmark.y(), 0);
+            camera.zoom = 1.5f;
+            camera.update();
+            return;
+        }
 
         camera.position.set(
                 (float) world.getTileMap().getWorldWidth() / 2,
@@ -161,7 +199,23 @@ public final class SimulationScreen extends ScreenAdapter {
 
     @Override
     public void show() {
-        Gdx.input.setInputProcessor(cameraController);
+        Gdx.input.setInputProcessor(
+                new com.badlogic.gdx.InputMultiplexer(
+                        new com.badlogic.gdx.InputAdapter() {
+
+                            @Override
+                            public boolean scrolled(
+                                    float amountX,
+                                    float amountY
+                            ) {
+
+                                return overview.isOpen() || chronicle.scroll(amountY) || featured.scroll(amountY)
+                                        || selectedHuman != null && agentInspector.scroll(amountY);
+                            }
+                        },
+                        cameraController
+                )
+        );
     }
 
     @Override
@@ -170,13 +224,22 @@ public final class SimulationScreen extends ScreenAdapter {
         cameraController.update(delta);
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.showMainMenu();
-            return;
+            if (chronicle.isOpen()) {
+                chronicle.toggle(engine);
+            } else if (overview.isOpen()) {
+                overview.toggle();
+            } else if (featured.isOpen()) {
+                featured.toggleOpen();
+            } else {
+                game.showMainMenu();
+                return;
+            }
         }
 
+        boolean overlayWasOpen = chronicle.isOpen() || overview.isOpen() || featured.isOpen();
         handleInput();
 
-        engine.update(delta);
+        engine.updateForDesktop(delta);
 
         if (followingHuman && selectedHuman != null) {
 
@@ -208,37 +271,23 @@ public final class SimulationScreen extends ScreenAdapter {
                 world.getTileMap().getTileSize()
         );
 
-        hudRenderer.render(world, selectedBuilding);
+        hudRenderer.render(world, selectedBuilding, engine.getInfrastructure(), engine.getClock().getElapsedSeconds());
 
         agentInspector.render(
                 selectedHuman,
-                followingHuman
+                followingHuman,
+                featured.contains(selectedHuman),
+                !overlayWasOpen && !chronicle.isOpen() && !overview.isOpen() && !featured.isOpen(),
+                world
         );
 
         hudRenderer.renderSimulationStatus(engine);
+        featured.render(selectedHuman);
+        overview.render(world, camera);
+        chronicle.render(engine);
     }
 
     private void handleInput() {
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F)
-                && selectedHuman != null) {
-            followingHuman = !followingHuman;
-        }
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.H)
-                || Gdx.input.isKeyPressed(Input.Keys.W)
-                || Gdx.input.isKeyPressed(Input.Keys.A)
-                || Gdx.input.isKeyPressed(Input.Keys.S)
-                || Gdx.input.isKeyPressed(Input.Keys.D)
-                || Gdx.input.isKeyPressed(Input.Keys.UP)
-                || Gdx.input.isKeyPressed(Input.Keys.DOWN)
-                || Gdx.input.isKeyPressed(Input.Keys.LEFT)
-                || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-
-            followingHuman = false;
-        }
-
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             engine.togglePaused();
         }
@@ -263,6 +312,84 @@ public final class SimulationScreen extends ScreenAdapter {
             engine.setSpeed(50);
         }
 
+        if (Gdx.input.isKeyJustPressed(Input.Keys.C)) {
+            chronicle.toggle(engine);
+            if (overview.isOpen()) {
+                overview.toggle();
+            }
+            if (featured.isOpen()) {
+                featured.toggleOpen();
+            }
+            return;
+        }
+
+        if (chronicle.isOpen()) {
+            if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                Entity actor = chronicle.click(engine, Gdx.input.getX(), Gdx.input.getY());
+                if (actor != null) {
+                    selectedHuman = actor;
+                    selectedBuilding = null;
+                    followingHuman = true;
+                }
+            }
+            return;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            overview.toggle();
+            if (featured.isOpen()) {
+                featured.toggleOpen();
+            }
+        }
+
+        if (overview.isOpen()) {
+            if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
+                    && overview.navigate(world, camera, Gdx.input.getX(), Gdx.input.getY())) {
+                followingHuman = false;
+            }
+            return;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.O)) {
+            featured.toggleOpen();
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.P) && selectedHuman != null) {
+            featured.toggleEntry(selectedHuman);
+        }
+
+        if (featured.isOpen() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            Entity featuredHuman = featured.clickedEntry();
+            if (featuredHuman != null) {
+                selectedHuman = featuredHuman;
+                selectedBuilding = null;
+                followingHuman = false;
+                featured.toggleOpen();
+            }
+            return;
+        }
+
+        handleResidenceDebugInput();
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F)
+                && selectedHuman != null) {
+            followingHuman = !followingHuman;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.H)
+                || Gdx.input.isKeyPressed(Input.Keys.W)
+                || Gdx.input.isKeyPressed(Input.Keys.A)
+                || Gdx.input.isKeyPressed(Input.Keys.S)
+                || Gdx.input.isKeyPressed(Input.Keys.D)
+                || Gdx.input.isKeyPressed(Input.Keys.UP)
+                || Gdx.input.isKeyPressed(Input.Keys.DOWN)
+                || Gdx.input.isKeyPressed(Input.Keys.LEFT)
+                || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+
+            followingHuman = false;
+        }
+
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             generateWorld(seedRandom.nextLong());
         }
@@ -276,7 +403,9 @@ public final class SimulationScreen extends ScreenAdapter {
         }
 
         if (Gdx.input.isButtonJustPressed(
-                Input.Buttons.LEFT)) {
+                Input.Buttons.LEFT)
+                && !(selectedHuman != null
+                    && agentInspector.isPointerOverPanel())) {
 
             Vector3 position = new Vector3(
                     Gdx.input.getX(),
@@ -321,6 +450,94 @@ public final class SimulationScreen extends ScreenAdapter {
         camera.update();
     }
 
+
+    private void handleResidenceDebugInput() {
+
+        if (selectedHuman == null) {
+            return;
+        }
+
+        long agentId = selectedHuman.getId();
+
+        long time = engine.getClock().getElapsedSeconds();
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.X)) {
+
+            var result = residenceSystem.abandonResidence(
+                    agentId,
+                    time,
+                    "Debug: abandoned residence"
+            );
+
+            System.out.println("Abandon residence: " + result);
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.J)) {
+
+            var result = residenceSystem.releaseTemporaryShelter(
+                    agentId
+            );
+
+            System.out.println("Release shelter: " + result);
+        }
+
+        boolean relocate = Gdx.input.isKeyJustPressed(
+                Input.Keys.B
+        );
+
+        boolean shelter = Gdx.input.isKeyJustPressed(
+                Input.Keys.N
+        );
+
+        if (!relocate && !shelter) {
+            return;
+        }
+
+        Vector3 position = new Vector3(
+                Gdx.input.getX(),
+                Gdx.input.getY(),
+                0
+        );
+
+        camera.unproject(position);
+
+        Entity target = buildingSelector.select(
+                world,
+                position.x,
+                position.y
+        ).orElse(null);
+
+        if (target == null) {
+
+            System.out.println(
+                    "Residence debug: no target building."
+            );
+
+            return;
+        }
+
+        if (relocate) {
+
+            var result = residenceSystem.relocate(
+                    agentId,
+                    target.getId(),
+                    time,
+                    "Debug: changed residence"
+            );
+
+            System.out.println("Relocation: " + result);
+
+        } else {
+
+            var result = residenceSystem.assignTemporaryShelter(
+                    agentId,
+                    target.getId()
+            );
+
+            System.out.println("Assign shelter: " + result);
+        }
+    }
+
     @Override
     public void dispose() {
 
@@ -329,5 +546,8 @@ public final class SimulationScreen extends ScreenAdapter {
 
         agentRenderer.dispose();
         agentInspector.dispose();
+        featured.dispose();
+        overview.dispose();
+        chronicle.dispose();
     }
 }

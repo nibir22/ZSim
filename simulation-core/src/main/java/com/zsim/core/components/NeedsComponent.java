@@ -1,5 +1,7 @@
 package com.zsim.core.components;
 
+import com.zsim.core.survival.SurvivalConfig;
+
 public final class NeedsComponent implements Component {
 
     private double hunger;
@@ -11,19 +13,65 @@ public final class NeedsComponent implements Component {
             double thirst,
             double fatigue
     ) {
+
         this.hunger = clamp(hunger);
         this.thirst = clamp(thirst);
         this.fatigue = clamp(fatigue);
     }
 
     public void update(double seconds) {
-        hunger = clamp(hunger + seconds * 0.001);
-        thirst = clamp(thirst + seconds * 0.002);
-        fatigue = clamp(fatigue + seconds * 0.001);
+        update(seconds, 1.0);
     }
 
-    private double clamp(double value) {
-        return Math.max(0, Math.min(100, value));
+    public void update(
+            double seconds,
+            double fatigueMultiplier
+    ) {
+
+        validateAmount(seconds);
+        validateAmount(fatigueMultiplier);
+
+        double minutes = seconds / 60.0;
+
+        hunger = clamp(
+                hunger
+                        + minutes
+                        * SurvivalConfig.HUNGER_RATE
+        );
+
+        thirst = clamp(
+                thirst
+                        + minutes
+                        * SurvivalConfig.THIRST_RATE
+        );
+
+        fatigue = clamp(
+                fatigue
+                        + minutes
+                        * SurvivalConfig.FATIGUE_RATE
+                        * fatigueMultiplier
+        );
+    }
+
+    public void satisfyHunger(double amount) {
+
+        validateAmount(amount);
+
+        hunger = clamp(hunger - amount);
+    }
+
+    public void satisfyThirst(double amount) {
+
+        validateAmount(amount);
+
+        thirst = clamp(thirst - amount);
+    }
+
+    public void recoverFatigue(double amount) {
+
+        validateAmount(amount);
+
+        fatigue = clamp(fatigue - amount);
     }
 
     public double getHunger() {
@@ -36,5 +84,38 @@ public final class NeedsComponent implements Component {
 
     public double getFatigue() {
         return fatigue;
+    }
+
+    public boolean isStarving() {
+        return hunger >= 100;
+    }
+
+    public boolean isDehydrated() {
+        return thirst >= 100;
+    }
+
+    public boolean isExhausted() {
+        return fatigue >= 100;
+    }
+
+    private double clamp(double value) {
+
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(
+                    "Need value must be finite."
+            );
+        }
+
+        return Math.max(0, Math.min(100, value));
+    }
+
+    private void validateAmount(double amount) {
+
+        if (!Double.isFinite(amount) || amount < 0) {
+
+            throw new IllegalArgumentException(
+                    "Invalid need adjustment."
+            );
+        }
     }
 }

@@ -10,7 +10,8 @@ import java.util.List;
 
 public final class AgentRenderer {
 
-    private final ShapeRenderer renderer = new ShapeRenderer();
+    private final ShapeRenderer renderer =
+            new ShapeRenderer();
 
     private static final Color HUMAN =
             Color.valueOf("72C5F5");
@@ -21,6 +22,12 @@ public final class AgentRenderer {
     private static final Color DEAD =
             Color.valueOf("555555");
 
+    private static final Color ZOMBIE =
+            Color.valueOf("E05252");
+
+    private static final Color FLEEING =
+            Color.valueOf("FF9933");
+
     public void render(
             List<Entity> humans,
             OrthographicCamera camera,
@@ -30,7 +37,9 @@ public final class AgentRenderer {
 
         renderer.setProjectionMatrix(camera.combined);
 
-        float radius = Math.max(0.45f, camera.zoom * 3f);
+        float radius = Math.max(
+                0.45f, camera.zoom * 3f
+        );
 
         float halfWidth =
                 camera.viewportWidth * camera.zoom / 2;
@@ -53,6 +62,7 @@ public final class AgentRenderer {
                     || x > camera.position.x + halfWidth + radius
                     || y < camera.position.y - halfHeight - radius
                     || y > camera.position.y + halfHeight + radius) {
+
                 continue;
             }
 
@@ -60,14 +70,40 @@ public final class AgentRenderer {
                     .getComponent(HealthComponent.class)
                     .orElseThrow();
 
-            renderer.setColor(Color.BLACK);
-            renderer.circle(x, y, radius + camera.zoom, 10);
+            ZombieComponent zombie = human
+                    .getComponent(ZombieComponent.class)
+                    .orElse(null);
 
-            if (!health.isAlive()) {
+            boolean activeZombie =
+                    zombie != null && zombie.isActive();
+
+            boolean fleeing = health.isAlive()
+                    && human.getComponent(ThreatComponent.class)
+                            .map(ThreatComponent::isFleeing)
+                            .orElse(false);
+
+            renderer.setColor(
+                    fleeing ? FLEEING : Color.BLACK
+            );
+
+            renderer.circle(
+                    x, y, radius + camera.zoom, 10
+            );
+
+            if (activeZombie) {
+
+                renderer.setColor(ZOMBIE);
+
+            } else if (!health.isAlive()) {
+
                 renderer.setColor(DEAD);
+
             } else if (health.isInfected()) {
+
                 renderer.setColor(INFECTED);
+
             } else {
+
                 renderer.setColor(HUMAN);
             }
 
@@ -77,7 +113,10 @@ public final class AgentRenderer {
         renderer.end();
 
         if (selected != null) {
-            renderSelection(selected, radius, camera.zoom, tileSize);
+
+            renderSelection(
+                    selected, radius, camera.zoom, tileSize
+            );
         }
     }
 
@@ -96,6 +135,11 @@ public final class AgentRenderer {
                 .getComponent(MovementComponent.class)
                 .orElseThrow();
 
+        boolean zombie = human
+                .getComponent(ZombieComponent.class)
+                .map(ZombieComponent::isActive)
+                .orElse(false);
+
         renderer.begin(ShapeRenderer.ShapeType.Line);
 
         renderer.setColor(Color.WHITE);
@@ -109,7 +153,7 @@ public final class AgentRenderer {
 
         if (movement.hasDestination()) {
 
-            renderer.setColor(HUMAN);
+            renderer.setColor(zombie ? ZOMBIE : HUMAN);
 
             NavigationComponent navigation = human
                     .getComponent(NavigationComponent.class)
@@ -128,7 +172,9 @@ public final class AgentRenderer {
                         (point.y() + 0.5) * tileSize
                 );
 
-                renderer.line(lastX, lastY, nextX, nextY);
+                renderer.line(
+                        lastX, lastY, nextX, nextY
+                );
 
                 lastX = nextX;
                 lastY = nextY;

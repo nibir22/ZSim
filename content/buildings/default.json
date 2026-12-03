@@ -57,6 +57,68 @@
     "height": 20,
     "residentialCapacity": 6,
     "workplaceCapacity": 4,
+    "well": true,
     "lootTableId": "farm"
+  },
+  {
+    "id": "supermarket_medium",
+    "name": "Supermarket",
+    "type": "SUPERMARKET",
+    "width": 40,
+    "height": 30,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 15,
+    "lootTableId": "supply_supermarket_medium"
+  },
+  {
+    "id": "hardware_store",
+    "name": "Hardware Store",
+    "type": "WORKSHOP",
+    "width": 30,
+    "height": 25,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 8,
+    "lootTableId": "supply_hardware_store"
+  },
+  {
+    "id": "gun_shop",
+    "name": "Gun Shop",
+    "type": "OTHER",
+    "width": 20,
+    "height": 15,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 3,
+    "well": true,
+    "lootTableId": "supply_gun_shop"
+  },
+  {
+    "id": "gas_station",
+    "name": "Gas Station",
+    "type": "GAS_STATION",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 5,
+    "lootTableId": "supply_gas_station"
+  },
+  {
+    "id": "restaurant_small",
+    "name": "Restaurant",
+    "type": "RESTAURANT",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 10,
+    "lootTableId": "supply_restaurant_small"
+  },
+  {
+    "id": "mechanic_workshop",
+    "name": "Mechanic Workshop",
+    "type": "WORKSHOP",
+    "width": 30,
+    "height": 25,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 6,
+    "lootTableId": "supply_mechanic_workshop"
   }
 ]

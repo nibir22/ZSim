@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.zsim.core.components.BuildingComponent;
 import com.zsim.core.components.PositionComponent;
+import com.zsim.core.components.RoadVehicle;
+import com.zsim.core.components.LakeFerry;
 import com.zsim.core.components.StructuralIntegrityComponent;
 import com.zsim.core.entities.Entity;
 import com.zsim.core.world.WorldState;
@@ -23,6 +25,9 @@ public final class WorldRenderer {
     private static final Color WATER = Color.valueOf("497E99");
     private static final Color FARMLAND = Color.valueOf("AAA25F");
     private static final Color DIRT = Color.valueOf("997B57");
+    private static final Color PARKED_VEHICLE = Color.valueOf("B8C6CC");
+    private static final Color BROKEN_VEHICLE = Color.valueOf("965C50");
+    private static final Color MOVING_VEHICLE = Color.valueOf("ECB979");
     private static final Color SAND = Color.valueOf("D6C6A0");
 
     public void render(
@@ -95,7 +100,30 @@ public final class WorldRenderer {
 
     private void renderBuildings(WorldState world) {
 
+        renderer.setColor(Color.SKY);
+        for (var exit : world.getEvacuationExits()) {
+            var position = exit.position(world.getTileMap());
+            renderer.circle((float) position.x(), (float) position.y(), 5, 12);
+        }
+
         for (Entity entity : world.getEntities()) {
+
+            if (entity.hasComponent(LakeFerry.class)) {
+                PositionComponent position = entity.getComponent(PositionComponent.class).orElseThrow();
+                renderer.setColor(PARKED_VEHICLE);
+                renderer.ellipse((float) position.x() - 5, (float) position.y() - 2, 10, 4, 10);
+                continue;
+            }
+
+            RoadVehicle vehicle = entity.getComponent(RoadVehicle.class).orElse(null);
+            if (vehicle != null) {
+                PositionComponent position = entity.getComponent(PositionComponent.class).orElseThrow();
+                Color color = vehicle.needsRepair() ? BROKEN_VEHICLE
+                        : vehicle.getDriverId() == null ? PARKED_VEHICLE : MOVING_VEHICLE;
+                renderer.setColor(color);
+                renderer.rect((float) position.x() - 3.5f, (float) position.y() - 2, 7, 4);
+                continue;
+            }
 
             BuildingComponent building = entity
                     .getComponent(BuildingComponent.class)
@@ -229,7 +257,7 @@ public final class WorldRenderer {
             case "hospital_medium" -> Color.WHITE;
             case "pharmacy_small" -> Color.TEAL;
             case "police_station" -> Color.ROYAL;
-            case "warehouse_large" -> Color.LIGHT_GRAY;
+            case "warehouse_large", "warehouse_distribution" -> Color.LIGHT_GRAY;
             case "farm_small" -> Color.BROWN;
             default -> Color.TAN;
         };

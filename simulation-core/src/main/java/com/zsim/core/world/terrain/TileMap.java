@@ -10,6 +10,7 @@ public final class TileMap {
     private final double tileSize;
 
     private final TerrainType[] tiles;
+    private volatile int[] walkableRegions;
 
     public TileMap(
             int width,
@@ -44,8 +45,67 @@ public final class TileMap {
             int y,
             TerrainType terrain
     ) {
-        tiles[getIndex(x, y)] =
-                Objects.requireNonNull(terrain);
+        Objects.requireNonNull(terrain);
+        int index = getIndex(x, y);
+        if (tiles[index].isWalkable() != terrain.isWalkable()) {
+            walkableRegions = null;
+        }
+        tiles[index] = terrain;
+    }
+
+    public boolean areConnected(int fromX, int fromY, int toX, int toY) {
+        int start = getIndex(fromX, fromY);
+        int end = getIndex(toX, toY);
+        if (!tiles[start].isWalkable() || !tiles[end].isWalkable()) {
+            return false;
+        }
+        int[] regions = walkableRegions;
+        if (regions == null) {
+            regions = labelWalkableRegions();
+            walkableRegions = regions;
+        }
+        return regions[start] == regions[end];
+    }
+
+    private int[] labelWalkableRegions() {
+        int[] labels = new int[tiles.length];
+        int[] queue = new int[tiles.length];
+        int region = 0;
+        for (int start = 0; start < tiles.length; start++) {
+            if (labels[start] != 0 || !tiles[start].isWalkable()) {
+                continue;
+            }
+
+            labels[start] = ++region;
+            queue[0] = start;
+            int end = 1;
+            for (int head = 0; head < end; head++) {
+                int current = queue[head];
+                int x = current % width;
+                if (x > 0) {
+                    end = enqueue(current - 1, region, labels, queue, end);
+                }
+                if (x < width - 1) {
+                    end = enqueue(current + 1, region, labels, queue, end);
+                }
+                if (current >= width) {
+                    end = enqueue(current - width, region, labels, queue, end);
+                }
+                if (current < tiles.length - width) {
+                    end = enqueue(current + width, region, labels, queue, end);
+                }
+            }
+        }
+        return labels;
+    }
+
+    private int enqueue(int index, int region, int[] labels, int[] queue, int end) {
+        if (labels[index] != 0 || !tiles[index].isWalkable()) {
+            return end;
+        }
+        labels[index] = region;
+        queue[end] = index;
+        return end + 1;
     }
 
     public boolean isInside(int x, int y) {

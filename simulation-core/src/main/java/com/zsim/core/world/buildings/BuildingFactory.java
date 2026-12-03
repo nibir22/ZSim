@@ -53,6 +53,18 @@ public final class BuildingFactory {
                 new FortificationComponent(false, false)
         );
 
+        entity.addComponent(new WaterSupplyComponent(true, template.well()));
+        if (template.generator()) {
+            entity.addComponent(new BuildingPowerComponent());
+        }
+
+        if (template.rainCatchment()) {
+            entity.addComponent(new RainCatchmentComponent());
+        }
+        if (template.type() == BuildingType.FARM) {
+            entity.addComponent(new FarmComponent());
+        }
+
         Random resourceRandom = seedManager.createRandom(
                 "resources/building/" + entityId
         );

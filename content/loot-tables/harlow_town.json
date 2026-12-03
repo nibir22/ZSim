@@ -1,0 +1,567 @@
+{
+  "household": [
+    {
+      "resourceType": "FOOD",
+      "probability": 0.95,
+      "minAmount": 5,
+      "maxAmount": 40
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.9,
+      "minAmount": 5,
+      "maxAmount": 30
+    },
+    {
+      "resourceType": "ANTIBIOTICS",
+      "probability": 0.05,
+      "minAmount": 1,
+      "maxAmount": 5
+    },
+    {
+      "resourceType": "PAINKILLERS",
+      "probability": 0.65,
+      "minAmount": 1,
+      "maxAmount": 10
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.4,
+      "minAmount": 1,
+      "maxAmount": 5
+    }
+  ],
+  "apartment": [
+    { "resourceType": "FOOD", "probability": 1.0, "minAmount": 35, "maxAmount": 150 },
+    { "resourceType": "WATER", "probability": 0.95, "minAmount": 30, "maxAmount": 120 },
+    { "resourceType": "PAINKILLERS", "probability": 0.75, "minAmount": 4, "maxAmount": 16 },
+    { "resourceType": "TOOLS", "probability": 0.45, "minAmount": 2, "maxAmount": 8 }
+  ],
+  "hospital": [
+    {
+      "resourceType": "ANTIBIOTICS",
+      "probability": 0.9,
+      "minAmount": 20,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "PAINKILLERS",
+      "probability": 0.95,
+      "minAmount": 50,
+      "maxAmount": 300
+    },
+    {
+      "resourceType": "BANDAGES",
+      "probability": 0.95,
+      "minAmount": 100,
+      "maxAmount": 500
+    },
+    {
+      "resourceType": "MEDICAL_SUPPLIES",
+      "probability": 0.95,
+      "minAmount": 100,
+      "maxAmount": 800
+    },
+    {
+      "resourceType": "FOOD",
+      "probability": 0.7,
+      "minAmount": 50,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.9,
+      "minAmount": 100,
+      "maxAmount": 500
+    },
+    { "resourceType": "DIESEL", "probability": 1.0, "minAmount": 7, "maxAmount": 16 },
+    { "resourceType": "SPARE_PARTS", "probability": 1.0, "minAmount": 2, "maxAmount": 5 },
+    { "resourceType": "COMMUNICATION_EQUIPMENT", "probability": 1.0, "minAmount": 1, "maxAmount": 1 }
+  ],
+  "pharmacy": [
+    {
+      "resourceType": "ANTIBIOTICS",
+      "probability": 0.85,
+      "minAmount": 5,
+      "maxAmount": 60
+    },
+    {
+      "resourceType": "PAINKILLERS",
+      "probability": 0.95,
+      "minAmount": 20,
+      "maxAmount": 150
+    },
+    {
+      "resourceType": "BANDAGES",
+      "probability": 0.85,
+      "minAmount": 10,
+      "maxAmount": 80
+    },
+    {
+      "resourceType": "DISINFECTANT",
+      "probability": 0.9,
+      "minAmount": 10,
+      "maxAmount": 50
+    }
+  ],
+  "police": [
+    {
+      "resourceType": "WEAPONS",
+      "probability": 0.9,
+      "minAmount": 5,
+      "maxAmount": 30
+    },
+    {
+      "resourceType": "AMMUNITION",
+      "probability": 0.9,
+      "minAmount": 100,
+      "maxAmount": 1000
+    },
+    {
+      "resourceType": "FOOD",
+      "probability": 0.5,
+      "minAmount": 10,
+      "maxAmount": 80
+    },
+    {
+      "resourceType": "COMMUNICATION_EQUIPMENT",
+      "probability": 0.95,
+      "minAmount": 5,
+      "maxAmount": 25
+    },
+    {
+      "resourceType": "BATTERIES",
+      "probability": 0.95,
+      "minAmount": 5,
+      "maxAmount": 25
+    }
+  ],
+  "warehouse": [
+    {
+      "resourceType": "FOOD",
+      "probability": 0.95,
+      "minAmount": 1000,
+      "maxAmount": 8000
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.85,
+      "minAmount": 500,
+      "maxAmount": 3000
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.7,
+      "minAmount": 10,
+      "maxAmount": 100
+    }
+  ],
+  "distribution": [
+    { "resourceType": "FOOD", "probability": 1.0, "minAmount": 12000, "maxAmount": 22000 },
+    { "resourceType": "WATER", "probability": 1.0, "minAmount": 4000, "maxAmount": 7000 },
+    { "resourceType": "TOOLS", "probability": 0.9, "minAmount": 30, "maxAmount": 80 },
+    { "resourceType": "DIESEL", "probability": 1.0, "minAmount": 8, "maxAmount": 18 },
+    { "resourceType": "SPARE_PARTS", "probability": 1.0, "minAmount": 2, "maxAmount": 5 },
+    { "resourceType": "COMMUNICATION_EQUIPMENT", "probability": 1.0, "minAmount": 1, "maxAmount": 1 }
+  ],
+  "farm": [
+    {
+      "resourceType": "COMMUNICATION_EQUIPMENT",
+      "probability": 0.55,
+      "minAmount": 1,
+      "maxAmount": 1
+    },
+    {
+      "resourceType": "BATTERIES",
+      "probability": 0.8,
+      "minAmount": 3,
+      "maxAmount": 10
+    },
+    {
+      "resourceType": "FOOD",
+      "probability": 0.95,
+      "minAmount": 50,
+      "maxAmount": 300
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.9,
+      "minAmount": 50,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "SEEDS",
+      "probability": 0.9,
+      "minAmount": 20,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.9,
+      "minAmount": 5,
+      "maxAmount": 30
+    },
+    {
+      "resourceType": "DIESEL",
+      "probability": 0.75,
+      "minAmount": 20,
+      "maxAmount": 200
+    },
+    { "resourceType": "FERTILIZER", "probability": 0.7, "minAmount": 1, "maxAmount": 4 }
+  ],
+  "supply_supermarket_medium": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1.0,
+      "minAmount": 400,
+      "maxAmount": 900
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1.0,
+      "minAmount": 300,
+      "maxAmount": 700
+    },
+    {
+      "resourceType": "PAINKILLERS",
+      "probability": 0.6,
+      "minAmount": 5,
+      "maxAmount": 20
+    }
+  ],
+  "supply_hardware_store": [
+    {
+      "resourceType": "WOOD",
+      "probability": 0.95,
+      "minAmount": 50,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "METAL",
+      "probability": 0.95,
+      "minAmount": 30,
+      "maxAmount": 150
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.95,
+      "minAmount": 20,
+      "maxAmount": 80
+    },
+    {
+      "resourceType": "SPARE_PARTS",
+      "probability": 0.8,
+      "minAmount": 10,
+      "maxAmount": 50
+    }
+  ],
+  "supply_gun_shop": [
+    {
+      "resourceType": "WEAPONS",
+      "probability": 0.95,
+      "minAmount": 5,
+      "maxAmount": 20
+    },
+    {
+      "resourceType": "AMMUNITION",
+      "probability": 0.95,
+      "minAmount": 100,
+      "maxAmount": 400
+    }
+  ],
+  "supply_gas_station": [
+    {
+      "resourceType": "GASOLINE",
+      "probability": 0.95,
+      "minAmount": 100,
+      "maxAmount": 500
+    },
+    {
+      "resourceType": "DIESEL",
+      "probability": 0.9,
+      "minAmount": 100,
+      "maxAmount": 400
+    },
+    {
+      "resourceType": "FOOD",
+      "probability": 0.9,
+      "minAmount": 30,
+      "maxAmount": 100
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.95,
+      "minAmount": 40,
+      "maxAmount": 150
+    }
+  ],
+  "supply_restaurant_small": [
+    {
+      "resourceType": "FOOD",
+      "probability": 0.95,
+      "minAmount": 80,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.95,
+      "minAmount": 50,
+      "maxAmount": 150
+    }
+  ],
+  "supply_mechanic_workshop": [
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.95,
+      "minAmount": 10,
+      "maxAmount": 40
+    },
+    {
+      "resourceType": "SPARE_PARTS",
+      "probability": 0.95,
+      "minAmount": 20,
+      "maxAmount": 80
+    },
+    {
+      "resourceType": "METAL",
+      "probability": 0.9,
+      "minAmount": 20,
+      "maxAmount": 100
+    }
+  ],
+  "house_medium": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 15,
+      "maxAmount": 35
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 8,
+      "maxAmount": 24
+    },
+    {
+      "resourceType": "WOOD",
+      "probability": 0.45,
+      "minAmount": 1,
+      "maxAmount": 5
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.3,
+      "minAmount": 1,
+      "maxAmount": 1
+    },
+    {
+      "resourceType": "BANDAGES",
+      "probability": 0.6,
+      "minAmount": 1,
+      "maxAmount": 4
+    }
+  ],
+  "house_trailer": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 8,
+      "maxAmount": 18
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.95,
+      "minAmount": 4,
+      "maxAmount": 12
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 0.25,
+      "minAmount": 1,
+      "maxAmount": 1
+    }
+  ],
+  "supermarket_large": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 600,
+      "maxAmount": 1100
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 300,
+      "maxAmount": 600
+    },
+    {
+      "resourceType": "BATTERIES",
+      "probability": 0.9,
+      "minAmount": 15,
+      "maxAmount": 50
+    }
+  ],
+  "hardware_store": [
+    {
+      "resourceType": "WOOD",
+      "probability": 1,
+      "minAmount": 100,
+      "maxAmount": 250
+    },
+    {
+      "resourceType": "METAL",
+      "probability": 1,
+      "minAmount": 50,
+      "maxAmount": 120
+    },
+    {
+      "resourceType": "TOOLS",
+      "probability": 1,
+      "minAmount": 15,
+      "maxAmount": 35
+    }
+  ],
+  "mechanic_workshop": [
+    {
+      "resourceType": "TOOLS",
+      "probability": 1,
+      "minAmount": 8,
+      "maxAmount": 20
+    },
+    {
+      "resourceType": "METAL",
+      "probability": 1,
+      "minAmount": 30,
+      "maxAmount": 100
+    },
+    {
+      "resourceType": "SPARE_PARTS",
+      "probability": 1,
+      "minAmount": 20,
+      "maxAmount": 50
+    },
+    {
+      "resourceType": "GASOLINE",
+      "probability": 0.8,
+      "minAmount": 20,
+      "maxAmount": 60
+    }
+  ],
+  "gas_station": [
+    {
+      "resourceType": "GASOLINE",
+      "probability": 1,
+      "minAmount": 300,
+      "maxAmount": 800
+    },
+    {
+      "resourceType": "DIESEL",
+      "probability": 1,
+      "minAmount": 100,
+      "maxAmount": 350
+    },
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 30,
+      "maxAmount": 80
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 20,
+      "maxAmount": 60
+    }
+  ],
+  "restaurant_small": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 100,
+      "maxAmount": 250
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 50,
+      "maxAmount": 120
+    }
+  ],
+  "school_medium": [
+    {
+      "resourceType": "FOOD",
+      "probability": 1,
+      "minAmount": 80,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 80,
+      "maxAmount": 200
+    },
+    {
+      "resourceType": "MEDICAL_SUPPLIES",
+      "probability": 0.7,
+      "minAmount": 5,
+      "maxAmount": 15
+    }
+  ],
+  "fire_station": [
+    {
+      "resourceType": "TOOLS",
+      "probability": 1,
+      "minAmount": 8,
+      "maxAmount": 20
+    },
+    {
+      "resourceType": "MEDICAL_SUPPLIES",
+      "probability": 1,
+      "minAmount": 15,
+      "maxAmount": 40
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 1,
+      "minAmount": 30,
+      "maxAmount": 80
+    }
+  ],
+  "gun_shop": [
+    {
+      "resourceType": "WEAPONS",
+      "probability": 1,
+      "minAmount": 5,
+      "maxAmount": 12
+    },
+    {
+      "resourceType": "AMMUNITION",
+      "probability": 1,
+      "minAmount": 100,
+      "maxAmount": 300
+    },
+    { "resourceType": "DIESEL", "probability": 1.0, "minAmount": 5, "maxAmount": 10 },
+    { "resourceType": "SPARE_PARTS", "probability": 1.0, "minAmount": 2, "maxAmount": 5 },
+    { "resourceType": "COMMUNICATION_EQUIPMENT", "probability": 1.0, "minAmount": 1, "maxAmount": 1 }
+  ],
+  "office_small": [
+    {
+      "resourceType": "FOOD",
+      "probability": 0.8,
+      "minAmount": 10,
+      "maxAmount": 30
+    },
+    {
+      "resourceType": "WATER",
+      "probability": 0.9,
+      "minAmount": 10,
+      "maxAmount": 40
+    },
+    {
+      "resourceType": "ELECTRONICS",
+      "probability": 1,
+      "minAmount": 5,
+      "maxAmount": 20
+    }
+  ]
+}

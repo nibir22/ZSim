@@ -14,6 +14,7 @@ import com.zsim.core.content.ScenarioConfig;
 import com.zsim.desktop.ZSimApplication;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Random;
 
 public final class SimulationSetupScreen extends ScreenAdapter {
@@ -25,7 +26,8 @@ public final class SimulationSetupScreen extends ScreenAdapter {
     private TextField ageField;
     private Label errorLabel;
 
-    private final ScenarioConfig defaults;
+    private final List<ScenarioConfig> scenarios;
+    private int selectedScenarioIndex;
 
     public SimulationSetupScreen(ZSimApplication game) {
 
@@ -36,8 +38,11 @@ public final class SimulationSetupScreen extends ScreenAdapter {
         ContentLoader loader =
                 new ContentLoader(Path.of("content"));
 
-        defaults = loader.loadScenario(
-                "scenarios/default.json"
+        scenarios = List.of(
+                loader.loadScenario("scenarios/default.json"),
+                loader.loadScenario("scenarios/harlow_county_preview.json"),
+                loader.loadScenario("scenarios/harlow_county.json"),
+                loader.loadScenario("scenarios/harlow_county_full.json")
         );
 
         buildUI();
@@ -61,12 +66,18 @@ public final class SimulationSetupScreen extends ScreenAdapter {
         root.add(new Label("World map", skin))
                 .left().pad(12);
 
-        root.add(new Label(
-                defaults.mapFile(), skin
-        )).left().pad(12).row();
+        TextButton mapPicker = new TextButton(scenarioLabel(), skin);
+        root.add(mapPicker).left().pad(12).row();
+        mapPicker.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                selectedScenarioIndex = (selectedScenarioIndex + 1) % scenarios.size();
+                mapPicker.setText(scenarioLabel());
+            }
+        });
 
         seedField = new TextField(
-                Long.toString(defaults.seed()),
+                Long.toString(selectedScenario().seed()),
                 skin
         );
 
@@ -88,7 +99,7 @@ public final class SimulationSetupScreen extends ScreenAdapter {
                 .left().pad(12).row();
 
         ageField = new TextField(
-                Integer.toString(defaults.outbreakAge()),
+                Integer.toString(selectedScenario().outbreakAge()),
                 skin
         );
 
@@ -191,6 +202,15 @@ public final class SimulationSetupScreen extends ScreenAdapter {
                 .width(75).height(35).pad(4);
     }
 
+    private ScenarioConfig selectedScenario() {
+        return scenarios.get(selectedScenarioIndex);
+    }
+
+    private String scenarioLabel() {
+        ScenarioConfig scenario = selectedScenario();
+        return scenario.name() + " (" + scenario.targetPopulation() + " agents)";
+    }
+
     private void startSimulation() {
 
         try {
@@ -212,13 +232,15 @@ public final class SimulationSetupScreen extends ScreenAdapter {
                 return;
             }
 
+            ScenarioConfig selectedScenario = selectedScenario();
             ScenarioConfig scenario = new ScenarioConfig(
-                    "Custom Simulation",
-                    defaults.mapFile(),
-                    defaults.buildingTemplatesFile(),
-                    defaults.lootTablesFile(),
+                    selectedScenario.name(),
+                    selectedScenario.mapFile(),
+                    selectedScenario.buildingTemplatesFile(),
+                    selectedScenario.lootTablesFile(),
                     seed,
-                    age
+                    age,
+                    selectedScenario.targetPopulation()
             );
 
             game.startSimulation(scenario);

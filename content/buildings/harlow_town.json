@@ -1,0 +1,212 @@
+[
+  {
+    "id": "house_small",
+    "name": "Residential House",
+    "type": "RESIDENTIAL",
+    "width": 12,
+    "height": 10,
+    "residentialCapacity": 4,
+    "workplaceCapacity": 0,
+    "lootTableId": "household"
+  },
+  {
+    "id": "apartment_block",
+    "name": "Apartment Block",
+    "type": "APARTMENT",
+    "width": 36,
+    "height": 30,
+    "residentialCapacity": 32,
+    "residentialUnits": 8,
+    "workplaceCapacity": 0,
+    "lootTableId": "apartment"
+  },
+  {
+    "id": "hospital_medium",
+    "rainCatchment": true,
+    "generator": true,
+    "name": "Hospital",
+    "type": "HOSPITAL",
+    "width": 80,
+    "height": 60,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 120,
+    "lootTableId": "hospital"
+  },
+  {
+    "id": "pharmacy_small",
+    "name": "Pharmacy",
+    "type": "PHARMACY",
+    "width": 20,
+    "height": 15,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 6,
+    "lootTableId": "pharmacy"
+  },
+  {
+    "id": "police_station",
+    "name": "Police Station",
+    "type": "POLICE_STATION",
+    "width": 40,
+    "height": 30,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 30,
+    "lootTableId": "police"
+  },
+  {
+    "id": "warehouse_large",
+    "name": "Food Warehouse",
+    "type": "WAREHOUSE",
+    "width": 100,
+    "height": 70,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 50,
+    "lootTableId": "warehouse"
+  },
+  {
+    "id": "warehouse_distribution",
+    "rainCatchment": true,
+    "generator": true,
+    "name": "Food Distribution Center",
+    "type": "WAREHOUSE",
+    "width": 120,
+    "height": 80,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 100,
+    "lootTableId": "distribution"
+  },
+  {
+    "id": "farm_small",
+    "rainCatchment": true,
+    "name": "Farmhouse",
+    "type": "FARM",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 6,
+    "workplaceCapacity": 4,
+    "well": true,
+    "lootTableId": "farm"
+  },
+  {
+    "id": "supermarket_medium",
+    "name": "Supermarket",
+    "type": "SUPERMARKET",
+    "width": 40,
+    "height": 30,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 15,
+    "lootTableId": "supply_supermarket_medium"
+  },
+  {
+    "id": "hardware_store",
+    "name": "Hardware Store",
+    "type": "WORKSHOP",
+    "width": 35,
+    "height": 25,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 10,
+    "lootTableId": "hardware_store"
+  },
+  {
+    "id": "gun_shop",
+    "generator": true,
+    "name": "Sporting Goods Store",
+    "type": "OTHER",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 4,
+    "well": true,
+    "lootTableId": "gun_shop"
+  },
+  {
+    "id": "gas_station",
+    "name": "Gas Station",
+    "type": "GAS_STATION",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 5,
+    "lootTableId": "gas_station"
+  },
+  {
+    "id": "restaurant_small",
+    "name": "Diner",
+    "type": "RESTAURANT",
+    "width": 25,
+    "height": 20,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 8,
+    "lootTableId": "restaurant_small"
+  },
+  {
+    "id": "mechanic_workshop",
+    "name": "Auto Repair",
+    "type": "WORKSHOP",
+    "width": 35,
+    "height": 25,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 8,
+    "lootTableId": "mechanic_workshop"
+  },
+  {
+    "id": "house_medium",
+    "name": "Family House",
+    "type": "RESIDENTIAL",
+    "width": 16,
+    "height": 14,
+    "residentialCapacity": 5,
+    "workplaceCapacity": 0,
+    "lootTableId": "house_medium"
+  },
+  {
+    "id": "house_trailer",
+    "name": "Mobile Home",
+    "type": "RESIDENTIAL",
+    "width": 15,
+    "height": 8,
+    "residentialCapacity": 3,
+    "workplaceCapacity": 0,
+    "lootTableId": "house_trailer"
+  },
+  {
+    "id": "supermarket_large",
+    "name": "Supermarket",
+    "type": "SUPERMARKET",
+    "width": 55,
+    "height": 40,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 25,
+    "lootTableId": "supermarket_large"
+  },
+  {
+    "id": "school_medium",
+    "rainCatchment": true,
+    "name": "School",
+    "type": "SCHOOL",
+    "width": 65,
+    "height": 45,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 30,
+    "lootTableId": "school_medium"
+  },
+  {
+    "id": "fire_station",
+    "name": "Fire Station",
+    "type": "FIRE_STATION",
+    "width": 40,
+    "height": 30,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 15,
+    "lootTableId": "fire_station"
+  },
+  {
+    "id": "office_small",
+    "name": "Office Building",
+    "type": "OFFICE",
+    "width": 30,
+    "height": 24,
+    "residentialCapacity": 0,
+    "workplaceCapacity": 20,
+    "lootTableId": "office_small"
+  }
+]

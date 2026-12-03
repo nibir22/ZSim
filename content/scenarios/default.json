@@ -1,8 +1,8 @@
 {
-  "name": "Harlow County - Day 14",
-  "mapFile": "maps/harlow_test_v1.json",
-  "buildingTemplatesFile": "buildings/default.json",
-  "lootTablesFile": "loot-tables/default.json",
+  "name": "Harlow Town - Before the Outbreak",
+  "mapFile": "maps/harlow_town_v1.json",
+  "buildingTemplatesFile": "buildings/harlow_town.json",
+  "lootTablesFile": "loot-tables/harlow_town.json",
   "seed": 482910,
-  "outbreakAge": 100
+  "outbreakAge": 0
 }

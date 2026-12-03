@@ -12,6 +12,27 @@ class PathfinderTest {
     private final Pathfinder pathfinder = new Pathfinder();
 
     @Test
+    void connectivityUpdatesWhenABridgeOpensAndCloses() {
+        TileMap map = new TileMap(5, 5, 10);
+        for (int y = 0; y < 5; y++) {
+            map.setTerrain(2, y, TerrainType.WATER);
+        }
+        GridPoint west = new GridPoint(0, 2);
+        GridPoint east = new GridPoint(4, 2);
+        Pathfinder router = new Pathfinder();
+
+        assertTrue(router.findPath(map, west, east).isEmpty());
+
+        map.setTerrain(2, 2, TerrainType.ROAD);
+        var path = router.findPath(map, west, east);
+        assertFalse(path.isEmpty());
+        assertTrue(path.contains(new GridPoint(2, 2)));
+
+        map.setTerrain(2, 2, TerrainType.WATER);
+        assertTrue(router.findPath(map, west, east).isEmpty());
+    }
+
+    @Test
     void findsPathAcrossOpenTerrain() {
 
         TileMap map = new TileMap(10, 10, 10);

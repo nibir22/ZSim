@@ -1,0 +1,9 @@
+{
+  "name": "Harlow County Preview",
+  "mapFile": "maps/harlow_county_preview.json",
+  "buildingTemplatesFile": "buildings/harlow_town.json",
+  "lootTablesFile": "loot-tables/harlow_town.json",
+  "seed": 482910,
+  "outbreakAge": 0,
+  "targetPopulation": 1000
+}

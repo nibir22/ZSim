@@ -64,6 +64,20 @@ class ContentLoaderTest {
     }
 
     @Test
+    void optionalVehiclesPreserveRequiredNestedMapFields() throws IOException {
+        Files.writeString(contentDirectory.resolve("map.json"), """
+                {
+                  "id": "test", "name": "Test", "width": 10, "height": 10, "tileSize": 5,
+                  "terrainRegions": [],
+                  "buildings": [{"id": 1, "templateId":"house_small", "y": 10}]
+                }
+                """);
+
+        assertThrows(java.io.UncheckedIOException.class,
+                () -> new ContentLoader(contentDirectory).loadMap("map.json"));
+    }
+
+    @Test
     void canLoadBuildingTemplates() throws IOException {
 
         writeBuildingContent("household");

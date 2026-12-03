@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
 public final class Pathfinder {
 
@@ -25,99 +27,194 @@ public final class Pathfinder {
     ) {
     }
 
+    private static final Comparator<Node> OPEN_ORDER = (left, right) -> {
+        int byEstimate = Double.compare(left.fScore(), right.fScore());
+        if (byEstimate != 0) {
+            return byEstimate;
+        }
+        int byProgress = Double.compare(right.gScore(), left.gScore());
+        return byProgress != 0 ? byProgress : Integer.compare(left.index(), right.index());
+    };
+
+    private static final class SearchBuffers {
+        private final double[] scores;
+        private final int[] parents;
+        private final int[] visited;
+        private int generation;
+
+        SearchBuffers(int size) {
+            scores = new double[size];
+            parents = new int[size];
+            visited = new int[size];
+        }
+
+        void beginSearch() {
+            if (generation == Integer.MAX_VALUE) {
+                Arrays.fill(visited, 0);
+                generation = 0;
+            }
+            generation++;
+        }
+
+        double score(int index) {
+            return visited[index] == generation ? scores[index] : Double.POSITIVE_INFINITY;
+        }
+
+        void visit(int index, int parent, double score) {
+            visited[index] = generation;
+            scores[index] = score;
+            parents[index] = parent;
+        }
+    }
+
+    private final AtomicReference<SearchBuffers> availableBuffers =
+            new AtomicReference<>();
+
+    // Preserve the original API and existing tests.
     public List<GridPoint> findPath(
             TileMap map,
             GridPoint start,
             GridPoint goal
     ) {
 
-        if (!isWalkable(map, start.x(), start.y())
-                || !isWalkable(map, goal.x(), goal.y())) {
+        return findPath(
+                map, start, goal,
+                NavigationProfile.STANDARD
+        );
+    }
+
+    public List<GridPoint> findPath(
+            TileMap map,
+            GridPoint start,
+            GridPoint goal,
+            NavigationProfile profile
+    ) {
+
+        return findPath(
+                map, start, goal,
+                profile,
+                point -> true
+        );
+    }
+
+    public List<GridPoint> findPath(
+            TileMap map,
+            GridPoint start,
+            GridPoint goal,
+            NavigationProfile profile,
+            Predicate<GridPoint> accessible
+    ) {
+
+        if (!walkable(map, start)
+                || !walkable(map, goal)
+                || !map.areConnected(start.x(), start.y(), goal.x(), goal.y())
+                || !accessible.test(goal)) {
+
             return List.of();
         }
 
         int width = map.getWidth();
+
         int size = Math.multiplyExact(
                 width, map.getHeight()
         );
 
-        int startIndex = index(start.x(), start.y(), width);
-        int goalIndex = index(goal.x(), goal.y(), width);
+        SearchBuffers buffers = availableBuffers.getAndSet(null);
+        if (buffers == null || buffers.scores.length != size) {
+            buffers = new SearchBuffers(size);
+        }
 
-        double[] scores = new double[size];
-        int[] parents = new int[size];
+        try {
+            return search(map, start, goal, profile, accessible, buffers);
+        } finally {
+            availableBuffers.compareAndSet(null, buffers);
+        }
+    }
 
-        Arrays.fill(scores, Double.POSITIVE_INFINITY);
-        Arrays.fill(parents, -1);
+    private List<GridPoint> search(
+            TileMap map,
+            GridPoint start,
+            GridPoint goal,
+            NavigationProfile profile,
+            Predicate<GridPoint> accessible,
+            SearchBuffers buffers
+    ) {
 
-        PriorityQueue<Node> open = new PriorityQueue<>(
-                Comparator.comparingDouble(Node::fScore)
-                        .thenComparingInt(Node::index)
-        );
+        int width = map.getWidth();
+        int startIndex = index(start, width);
+        int goalIndex = index(goal, width);
 
-        scores[startIndex] = 0;
+        buffers.beginSearch();
+        buffers.visit(startIndex, -1, 0);
+        PriorityQueue<Node> open = new PriorityQueue<>(OPEN_ORDER);
 
         open.add(new Node(
                 startIndex,
                 0,
-                heuristic(start.x(), start.y(), goal)
+                heuristic(start, goal)
         ));
 
         while (!open.isEmpty()) {
 
             Node current = open.poll();
 
-            if (current.gScore() > scores[current.index()]) {
+            if (current.gScore()
+                    > buffers.score(current.index())) {
+
                 continue;
             }
 
             if (current.index() == goalIndex) {
+
                 return reconstruct(
-                        parents, goalIndex, width
+                        buffers.parents, goalIndex, width
                 );
             }
 
             int x = current.index() % width;
             int y = current.index() / width;
 
+            double currentCost = profile.cost(
+                    map.getTerrain(x, y)
+            );
+
             for (int[] direction : DIRECTIONS) {
 
-                int nx = x + direction[0];
-                int ny = y + direction[1];
-
-                if (!isWalkable(map, nx, ny)) {
-                    continue;
-                }
-
-                int nextIndex = index(nx, ny, width);
-
-                double currentMultiplier = map
-                        .getTerrain(x, y)
-                        .getMovementMultiplier();
-
-                double nextMultiplier = map
-                        .getTerrain(nx, ny)
-                        .getMovementMultiplier();
-
-                double cost = 0.5 * (
-                        1.0 / currentMultiplier
-                        + 1.0 / nextMultiplier
+                GridPoint next = new GridPoint(
+                        x + direction[0],
+                        y + direction[1]
                 );
 
-                double tentativeScore =
-                        current.gScore() + cost;
+                if (!walkable(map, next)
+                        || !accessible.test(next)) {
 
-                if (tentativeScore >= scores[nextIndex]) {
                     continue;
                 }
 
-                parents[nextIndex] = current.index();
-                scores[nextIndex] = tentativeScore;
+                int nextIndex = index(next, width);
+
+                double nextCost = profile.cost(
+                        map.getTerrain(
+                                next.x(), next.y()
+                        )
+                );
+
+                double edgeCost =
+                        (currentCost + nextCost) * 0.5;
+
+                double tentative =
+                        current.gScore() + edgeCost;
+
+                if (tentative >= buffers.score(nextIndex)) {
+                    continue;
+                }
+
+                buffers.visit(nextIndex, current.index(), tentative);
 
                 open.add(new Node(
                         nextIndex,
-                        tentativeScore,
-                        tentativeScore + heuristic(nx, ny, goal)
+                        tentative,
+                        tentative + heuristic(next, goal)
                 ));
             }
         }
@@ -150,25 +247,28 @@ public final class Pathfinder {
         return List.copyOf(path);
     }
 
+    private boolean walkable(
+            TileMap map,
+            GridPoint point
+    ) {
+
+        return map.isInside(point.x(), point.y())
+                && map.getTerrain(
+                        point.x(), point.y()
+                ).isWalkable();
+    }
+
     private double heuristic(
-            int x,
-            int y,
+            GridPoint point,
             GridPoint goal
     ) {
-        return Math.abs(x - goal.x())
-                + Math.abs(y - goal.y());
+
+        return Math.abs(point.x() - goal.x())
+                + Math.abs(point.y() - goal.y());
     }
 
-    private int index(int x, int y, int width) {
-        return y * width + x;
-    }
+    private int index(GridPoint point, int width) {
 
-    private boolean isWalkable(
-            TileMap map,
-            int x,
-            int y
-    ) {
-        return map.isInside(x, y)
-                && map.getTerrain(x, y).isWalkable();
+        return point.y() * width + point.x();
     }
 }

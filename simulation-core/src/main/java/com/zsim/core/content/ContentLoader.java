@@ -1,5 +1,6 @@
 package com.zsim.core.content;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,11 +52,11 @@ public final class ContentLoader {
     }
 
     public ScenarioConfig loadScenario(String file) {
-        return read(file, ScenarioConfig.class);
+        return readWithOptionalProperties(file, ScenarioConfig.class);
     }
 
     public WorldDefinition loadMap(String file) {
-        return read(file, WorldDefinition.class);
+        return readWithOptionalProperties(file, WorldDefinition.class);
     }
 
     public BuildingTemplateRegistry loadBuildingTemplates(
@@ -69,11 +70,14 @@ public final class ContentLoader {
                                 Map<String, List<LootEntry>>
                         >() {});
 
-        List<BuildingTemplateData> templates =
-                read(templatesFile,
-                        new TypeReference<
-                                List<BuildingTemplateData>
-                        >() {});
+        List<BuildingTemplateData> templates;
+        try {
+            templates = mapper.readerFor(new TypeReference<List<BuildingTemplateData>>() {})
+                    .without(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+                    .readValue(resolve(templatesFile).toFile());
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Failed to load content: " + templatesFile, exception);
+        }
 
         BuildingTemplateRegistry registry =
                 new BuildingTemplateRegistry();
@@ -100,7 +104,11 @@ public final class ContentLoader {
                     data.height(),
                     data.residentialCapacity(),
                     data.workplaceCapacity(),
-                    new LootTable(lootEntries)
+                    new LootTable(lootEntries),
+                    Boolean.TRUE.equals(data.well()),
+                    data.residentialUnits() == null ? 1 : data.residentialUnits(),
+                    Boolean.TRUE.equals(data.generator()),
+                    Boolean.TRUE.equals(data.rainCatchment())
             ));
         }
 
@@ -123,17 +131,13 @@ public final class ContentLoader {
         return resolved;
     }
 
-    private <T> T read(String file, Class<T> type) {
-
+    private <T> T readWithOptionalProperties(String file, Class<T> type) {
         try {
-            return mapper.readValue(
-                    resolve(file).toFile(), type
-            );
+            return mapper.readerFor(type)
+                    .without(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+                    .readValue(resolve(file).toFile());
         } catch (IOException exception) {
-            throw new UncheckedIOException(
-                    "Failed to load content: " + file,
-                    exception
-            );
+            throw new UncheckedIOException("Failed to load content: " + file, exception);
         }
     }
 
@@ -155,14 +159,18 @@ public final class ContentLoader {
     }
 
     public record BuildingTemplateData(
-            String id,
-            String name,
-            BuildingType type,
-            double width,
-            double height,
-            int residentialCapacity,
-            int workplaceCapacity,
-            String lootTableId
+            @JsonProperty(required = true) String id,
+            @JsonProperty(required = true) String name,
+            @JsonProperty(required = true) BuildingType type,
+            @JsonProperty(required = true) double width,
+            @JsonProperty(required = true) double height,
+            @JsonProperty(required = true) int residentialCapacity,
+            @JsonProperty(required = true) int workplaceCapacity,
+            @JsonProperty(required = true) String lootTableId,
+            Boolean well,
+            Integer residentialUnits,
+            Boolean generator,
+            Boolean rainCatchment
     ) {
     }
 }

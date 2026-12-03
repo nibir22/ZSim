@@ -1,239 +1,508 @@
 package com.zsim.core.simulation.systems;
 
 import com.zsim.core.components.*;
+import com.zsim.core.defense.BuildingDefenseSystem;
 import com.zsim.core.entities.Entity;
-import com.zsim.core.navigation.GridPoint;
-import com.zsim.core.navigation.Pathfinder;
+import com.zsim.core.navigation.*;
+import com.zsim.core.schedule.ActivityType;
+import com.zsim.core.stamina.StaminaModel;
+import com.zsim.core.world.WorldState;
+import com.zsim.core.world.terrain.TerrainType;
 import com.zsim.core.world.terrain.TileMap;
+import com.zsim.core.zombie.ZombieState;
 
 import java.util.List;
-import java.util.Random;
 
 public final class MovementSystem {
 
-    private final Pathfinder pathfinder = new Pathfinder();
+    private static final double EPSILON = 0.000001;
 
+    private final Pathfinder pathfinder =
+            new Pathfinder();
+
+    private final HumanRoutePlanner humanRoutes =
+            new HumanRoutePlanner();
+
+    private final BuildingDefenseSystem defenses =
+            new BuildingDefenseSystem();
+
+    private record MovementResult(
+            double movingSeconds,
+            double exertionSeconds,
+            double recoverySeconds
+    ) {
+    }
+
+    private static final MovementResult STILL =
+            new MovementResult(0, 0, 0);
+
+    // Compatibility with existing movement tests.
     public void update(
-            List<Entity> humans,
+            List<Entity> entities,
             TileMap map,
             double seconds
     ) {
 
-        for (Entity human : humans) {
+        updateInternal(
+                null, entities, map, seconds, 0
+        );
+    }
 
-            HealthComponent health = human
-                    .getComponent(HealthComponent.class)
-                    .orElseThrow();
+    public void update(
+            WorldState world,
+            List<Entity> entities,
+            double seconds,
+            long time
+    ) {
 
-            if (!health.isAlive()) {
-                continue;
-            }
+        updateInternal(
+                world,
+                entities,
+                world.getTileMap(),
+                seconds,
+                time
+        );
+    }
 
-            MovementComponent movement = human
-                    .getComponent(MovementComponent.class)
-                    .orElseThrow();
+    private void updateInternal(
+            WorldState world,
+            List<Entity> entities,
+            TileMap map,
+            double seconds,
+            long time
+    ) {
 
-            NavigationComponent navigation = human
-                    .getComponent(NavigationComponent.class)
-                    .orElseThrow();
+        if (!Double.isFinite(seconds) || seconds < 0) {
 
-            PositionComponent position = human
-                    .getComponent(PositionComponent.class)
-                    .orElseThrow();
+            throw new IllegalArgumentException(
+                    "Invalid movement duration."
+            );
+        }
 
-            if (!movement.hasDestination()) {
-                chooseDestination(
-                        map, position, movement
-                );
-            }
+        if (seconds == 0) {
+            return;
+        }
 
-            if (!movement.hasDestination()) {
-                continue;
-            }
+        for (Entity entity : entities) {
 
-            if (!navigation.hasPath()) {
-
-                GridPoint start = toGrid(
-                        map, position.x(), position.y()
-                );
-
-                GridPoint goal = toGrid(
-                        map,
-                        movement.getDestinationX(),
-                        movement.getDestinationY()
-                );
-
-                List<GridPoint> path = pathfinder.findPath(
-                        map, start, goal
-                );
-
-                if (path.isEmpty()) {
-                    movement.clearDestination();
-                    continue;
-                }
-
-                if (start.equals(goal)) {
-                    navigation.clear();
-                } else {
-                    navigation.setPath(path);
-                }
-            }
-
-            moveAlongPath(
-                    human,
-                    map,
-                    movement,
-                    navigation,
-                    position,
-                    seconds
+            updateEntity(
+                    world, entity, map, seconds, time
             );
         }
     }
 
-    private void moveAlongPath(
-            Entity human,
+    private void updateEntity(
+            WorldState world,
+            Entity entity,
             TileMap map,
-            MovementComponent movement,
-            NavigationComponent navigation,
-            PositionComponent position,
-            double seconds
+            double seconds,
+            long time
     ) {
+
+        if (entity.hasComponent(DrivingComponent.class) || entity.hasComponent(FerryPassenger.class)
+                || entity.hasComponent(RoadPassenger.class)) {
+            return;
+        }
+
+        ZombieComponent zombie = entity
+                .getComponent(ZombieComponent.class)
+                .orElse(null);
+
+        boolean activeZombie =
+                zombie != null && zombie.isActive();
+
+        if (zombie != null && !activeZombie) {
+            return;
+        }
+
+        boolean alive = entity
+                .getComponent(HealthComponent.class)
+                .map(HealthComponent::isAlive)
+                .orElse(false);
+
+        if (!activeZombie && !alive) {
+            return;
+        }
+
+        boolean fleeing =
+                !activeZombie
+                && entity.getComponent(ActivityComponent.class)
+                        .map(activity ->
+                                activity.getCurrentActivity()
+                                        == ActivityType.FLEEING)
+                        .orElse(false);
+
+        MovementResult result = move(
+                world,
+                entity,
+                map,
+                seconds,
+                activeZombie,
+                zombie,
+                fleeing,
+                time
+        );
+
+        if (StaminaModel.appliesTo(entity)) {
+
+            boolean sprinting =
+                    fleeing
+                    && StaminaModel.getOrCreate(entity)
+                            .canSprint();
+
+            // Convert actual movement time into
+            // equivalent physical exertion time.
+            double adjustedMovement =
+                    sprinting
+                            ? result.exertionSeconds()
+                            : result.recoverySeconds();
+
+            double stationarySeconds = Math.max(
+                    0,
+                    seconds - result.movingSeconds()
+            );
+
+            StaminaModel.updateMovement(
+                    entity,
+                    adjustedMovement,
+                    adjustedMovement + stationarySeconds,
+                    fleeing
+            );
+        }
+    }
+
+    private MovementResult move(
+            WorldState world,
+            Entity entity,
+            TileMap map,
+            double seconds,
+            boolean activeZombie,
+            ZombieComponent zombie,
+            boolean fleeing,
+            long time
+    ) {
+
+        MovementComponent movement = entity.getComponent(MovementComponent.class).orElse(null);
+        if (movement == null || !movement.hasDestination()) {
+            return STILL;
+        }
+
+        int age = entity.getComponent(HumanComponent.class).map(HumanComponent::age).orElse(18);
+        if (!activeZombie && age < 3) {
+            return STILL;
+        }
+
+        PositionComponent position = entity.getComponent(PositionComponent.class).orElse(null);
+        NavigationComponent navigation = entity.getComponent(NavigationComponent.class).orElse(null);
+        if (position == null || navigation == null) {
+            return STILL;
+        }
 
         double x = position.x();
         double y = position.y();
 
-        double remainingTime = seconds;
-        double tileSize = map.getTileSize();
+        double destinationX = movement.getDestinationX();
+        double destinationY = movement.getDestinationY();
 
-        while (remainingTime > 0.000001) {
+        if (!walkable(map, toGrid(map, x, y))
+                || !walkable(
+                        map,
+                        toGrid(
+                                map,
+                                destinationX,
+                                destinationY
+                        )
+                )) {
+
+            stop(movement, navigation);
+
+            return STILL;
+        }
+
+        boolean directPursuit =
+                activeZombie
+                && zombie.getState() == ZombieState.PURSUING
+                && DirectNavigation.canTravel(
+                        map,
+                        x,
+                        y,
+                        destinationX,
+                        destinationY
+                );
+
+        boolean humanNavigation =
+                world != null
+                && StaminaModel.appliesTo(entity);
+
+        if (directPursuit) {
+
+            navigation.clear();
+
+        } else if (humanNavigation) {
+
+            if (!humanRoutes.prepare(
+                    world,
+                    entity,
+                    position,
+                    movement,
+                    navigation,
+                    time
+            )) {
+
+                return STILL;
+            }
+
+        } else if (!prepareRoute(
+                map, position, movement, navigation
+        )) {
+
+            return STILL;
+        }
+
+        double speed = movement.getSpeed();
+
+        if (!activeZombie) {
+
+            speed *= StaminaModel.movementMultiplier(
+                    entity, fleeing
+            );
+        }
+
+        if (!Double.isFinite(speed)
+                || speed <= EPSILON) {
+
+            return STILL;
+        }
+
+        double remainingTime = seconds;
+
+        double movingSeconds = 0;
+        double exertionSeconds = 0;
+        double recoverySeconds = 0;
+
+        double maximumStep = map.getTileSize() / 4.0;
+
+        while (remainingTime > EPSILON
+                && movement.hasDestination()) {
+
+            boolean followingWaypoint = navigation.hasPath();
 
             double targetX;
             double targetY;
 
-            boolean followingPath = navigation.hasPath();
+            if (followingWaypoint) {
 
-            if (followingPath) {
+                GridPoint waypoint =
+                        navigation.getNextWaypoint();
 
-                GridPoint waypoint = navigation.getNextWaypoint();
+                if (!walkable(map, waypoint)) {
 
-                if (!map.getTerrain(
-                        waypoint.x(), waypoint.y()
-                ).isWalkable()) {
+                    stop(movement, navigation);
 
-                    navigation.clear();
-                    movement.clearDestination();
                     break;
                 }
 
-                targetX = (waypoint.x() + 0.5) * tileSize;
-                targetY = (waypoint.y() + 0.5) * tileSize;
+                targetX = (waypoint.x() + 0.5)
+                        * map.getTileSize();
+
+                targetY = (waypoint.y() + 0.5)
+                        * map.getTileSize();
 
             } else {
 
-                targetX = movement.getDestinationX();
-                targetY = movement.getDestinationY();
+                targetX = destinationX;
+                targetY = destinationY;
             }
 
             double dx = targetX - x;
             double dy = targetY - y;
+
             double distance = Math.hypot(dx, dy);
 
-            if (distance < 0.000001) {
+            if (distance <= EPSILON) {
 
-                if (followingPath) {
+                if (followingWaypoint) {
+
                     navigation.advance();
-                    continue;
+
+                } else {
+
+                    stop(movement, navigation);
                 }
 
-                movement.clearDestination();
-                navigation.clear();
-                break;
+                continue;
             }
 
             GridPoint currentTile = toGrid(map, x, y);
 
-            if (!map.isInside(
-                    currentTile.x(), currentTile.y()
-            )) {
-                movement.clearDestination();
-                navigation.clear();
-                break;
-            }
+            TerrainType terrain = map.getTerrain(
+                    currentTile.x(),
+                    currentTile.y()
+            );
 
-            double multiplier = map.getTerrain(
-                    currentTile.x(), currentTile.y()
-            ).getMovementMultiplier();
+            double effectiveSpeed =
+                    speed * terrain.getMovementMultiplier();
 
-            double speed = movement.getSpeed() * multiplier;
-
-            if (speed <= 0) {
-                movement.clearDestination();
-                navigation.clear();
+            if (effectiveSpeed <= EPSILON) {
                 break;
             }
 
             double step = Math.min(
                     distance,
-                    speed * remainingTime
+                    Math.min(
+                            effectiveSpeed * remainingTime,
+                            maximumStep
+                    )
             );
-
-            step = Math.min(step, tileSize / 4);
 
             double nextX = x + dx / distance * step;
             double nextY = y + dy / distance * step;
 
-            if (!isWalkable(map, nextX, nextY)) {
-                movement.clearDestination();
-                navigation.clear();
+            if (!walkable(
+                    map,
+                    toGrid(map, nextX, nextY)
+            )) {
+
+                stop(movement, navigation);
+
+                break;
+            }
+
+            // Humans avoid unrelated buildings and
+            // learn about newly encountered obstacles.
+            if (humanNavigation
+                    && !humanRoutes.allowsStep(
+                            world,
+                            entity,
+                            movement,
+                            navigation,
+                            x, y,
+                            nextX, nextY
+                    )) {
+
+                break;
+            }
+
+            if (world != null && !defenses.canEnter(
+                    world, entity, x, y, nextX, nextY, time
+            )) {
+
+                if (humanNavigation) {
+
+                    humanRoutes.onBlockedBoundary(
+                            world, entity, movement, navigation,
+                            x, y, nextX, nextY, time
+                    );
+                }
+
                 break;
             }
 
             x = nextX;
             y = nextY;
 
-            remainingTime -= step / speed;
+            double usedTime =
+                    step / effectiveSpeed;
 
-            if (step >= distance - 0.000001) {
+            double exertion =
+                    terrainExertion(terrain);
 
-                x = targetX;
-                y = targetY;
+            remainingTime -= usedTime;
 
-                if (followingPath) {
+            movingSeconds += usedTime;
+
+            exertionSeconds +=
+                    usedTime * exertion;
+
+            recoverySeconds +=
+                    usedTime / exertion;
+
+            if (step >= distance - EPSILON) {
+
+                if (followingWaypoint) {
+
                     navigation.advance();
+
                 } else {
-                    movement.clearDestination();
-                    navigation.clear();
-                    break;
+
+                    stop(movement, navigation);
                 }
             }
         }
 
-        if (x != position.x() || y != position.y()) {
-            human.addComponent(new PositionComponent(x, y));
+        if (Math.hypot(
+                x - position.x(),
+                y - position.y()
+        ) > EPSILON) {
+
+            entity.addComponent(
+                    new PositionComponent(x, y)
+            );
         }
+
+        return new MovementResult(
+                movingSeconds,
+                exertionSeconds,
+                recoverySeconds
+        );
     }
 
-    private void chooseDestination(
+    private double terrainExertion(TerrainType terrain) {
+
+        return switch (terrain) {
+
+            case ROAD -> 0.85;
+            case GRASS -> 1.0;
+            case DIRT -> 1.1;
+            case FARMLAND -> 1.25;
+            case SAND -> 1.5;
+            case FOREST -> 1.65;
+            case WATER -> 1.0;
+        };
+    }
+
+    private boolean prepareRoute(
             TileMap map,
             PositionComponent position,
-            MovementComponent movement
+            MovementComponent movement,
+            NavigationComponent navigation
     ) {
 
-        Random random = movement.getRandom();
-
-        for (int attempt = 0; attempt < 10; attempt++) {
-
-            double angle = random.nextDouble() * Math.PI * 2;
-            double distance = 30 + random.nextDouble() * 150;
-
-            double x = position.x() + Math.cos(angle) * distance;
-            double y = position.y() + Math.sin(angle) * distance;
-
-            if (isWalkable(map, x, y)) {
-                movement.setDestination(x, y);
-                return;
-            }
+        if (navigation.hasPath()) {
+            return true;
         }
+
+        GridPoint start = toGrid(
+                map, position.x(), position.y()
+        );
+
+        GridPoint goal = toGrid(
+                map,
+                movement.getDestinationX(),
+                movement.getDestinationY()
+        );
+
+        if (start.equals(goal)) {
+            return true;
+        }
+
+        List<GridPoint> path =
+                pathfinder.findPath(map, start, goal);
+
+        if (path.isEmpty()) {
+
+            stop(movement, navigation);
+
+            return false;
+        }
+
+        navigation.setPath(
+                path.getFirst().equals(start)
+                        ? path.subList(1, path.size())
+                        : path
+        );
+
+        return true;
     }
 
     private GridPoint toGrid(
@@ -248,22 +517,23 @@ public final class MovementSystem {
         );
     }
 
-    private boolean isWalkable(
+    private boolean walkable(
             TileMap map,
-            double x,
-            double y
+            GridPoint point
     ) {
 
-        if (x < 0 || y < 0
-                || x >= map.getWorldWidth()
-                || y >= map.getWorldHeight()) {
-            return false;
-        }
+        return map.isInside(point.x(), point.y())
+                && map.getTerrain(
+                        point.x(), point.y()
+                ).isWalkable();
+    }
 
-        GridPoint point = toGrid(map, x, y);
+    private void stop(
+            MovementComponent movement,
+            NavigationComponent navigation
+    ) {
 
-        return map.getTerrain(
-                point.x(), point.y()
-        ).isWalkable();
+        movement.clearDestination();
+        navigation.clear();
     }
 }
